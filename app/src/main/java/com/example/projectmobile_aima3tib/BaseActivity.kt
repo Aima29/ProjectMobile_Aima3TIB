@@ -268,6 +268,8 @@ class BaseActivity : AppCompatActivity() {
     }
 
     // Memuat fragment
+
+    // kiiscji
     private fun loadFragment(fragment: Fragment) {
 
         supportFragmentManager.beginTransaction()
