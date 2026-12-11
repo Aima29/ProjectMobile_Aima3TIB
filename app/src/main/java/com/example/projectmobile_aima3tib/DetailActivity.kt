@@ -1,16 +1,23 @@
 
 package com.example.projectmobile_aima3tib
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.bumptech.glide.Glide
+import com.example.projectmobile_aima3tib.data.api.RetrofitClient
 import com.example.projectmobile_aima3tib.databinding.ActivityDetailBinding
+import kotlinx.coroutines.launch
 
 class DetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDetailBinding
     private var isFavorite = false
+    private var nomorWhatsappPelakuUsaha: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,12 +29,12 @@ class DetailActivity : AppCompatActivity() {
         val category = intent.getStringExtra("CATEGORY") ?: "KRIYA"
         val namaProduk = intent.getStringExtra("NAMA_PRODUK")
 
-        // Jika nama produk dikirim, tampilkan detail produk tersebut.
-        // Jika tidak, tampilkan detail kategori lama seperti semula.
         if (!namaProduk.isNullOrEmpty()) {
             tampilkanDetailProduk(namaProduk)
+            ambilDetailSupabase(namaProduk)
         } else {
             tampilkanDetailKategori(category)
+            tampilkanPelakuUsahaContoh(category)
         }
 
         binding.cardBack.setOnClickListener {
@@ -50,21 +57,138 @@ class DetailActivity : AppCompatActivity() {
             Toast.makeText(this, pesan, Toast.LENGTH_SHORT).show()
         }
 
+        // Tombol menghubungi pelaku usaha melalui WhatsApp
         binding.btnContact.setOnClickListener {
-            Toast.makeText(
-                this,
-                "Menghubungi pelaku usaha via WhatsApp...",
-                Toast.LENGTH_SHORT
-            ).show()
+            val nomor = nomorWhatsappPelakuUsaha
+
+            if (nomor.isNullOrBlank()) {
+                Toast.makeText(
+                    this,
+                    "Nomor WhatsApp belum tersedia",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                var nomorBersih = nomor.replace(Regex("[^0-9]"), "")
+
+                if (nomorBersih.startsWith("0")) {
+                    nomorBersih = "62" + nomorBersih.substring(1)
+                }
+
+                val pesan =
+                    "Halo, saya tertarik dengan produk ${binding.tvDetailTitle.text}."
+
+                val url =
+                    "https://wa.me/$nomorBersih?text=${Uri.encode(pesan)}"
+
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                startActivity(intent)
+            }
         }
     }
 
+    // Mengambil detail produk dari Supabase
+    private fun ambilDetailSupabase(namaProduk: String) {
+        lifecycleScope.launch {
+            try {
+                val daftarProduk = RetrofitClient.produkService
+                    .getProduk(RetrofitClient.API_KEY)
+
+                val produk = daftarProduk.find {
+                    it.namaProduk.equals(namaProduk, ignoreCase = true)
+                }
+
+                if (produk != null) {
+                    binding.tvDetailTitle.text = produk.namaProduk
+
+                    binding.tvDetailPrice.text =
+                        "Rp${produk.harga?.toLong() ?: 0}"
+
+                    binding.tvDetailDescription.text =
+                        produk.deskripsi ?: "Deskripsi belum tersedia"
+
+                    binding.tvDetailTagline.text =
+                        produk.kategori ?: "Produk Ekraf"
+
+                    if (!produk.gambarUrl.isNullOrBlank()) {
+                        Glide.with(this@DetailActivity)
+                            .load(produk.gambarUrl)
+                            .placeholder(R.drawable.kriya)
+                            .error(R.drawable.kriya)
+                            .into(binding.ivHeader)
+                    }
+
+                    // Mengambil informasi pelaku usaha
+                    ambilInformasiPelakuUsaha(produk.pelakuUsahaId)
+
+                } else {
+                    tampilkanPelakuUsahaContoh(
+                        intent.getStringExtra("CATEGORY") ?: "KRIYA"
+                    )
+                }
+
+            } catch (e: Exception) {
+                tampilkanPelakuUsahaContoh(
+                    intent.getStringExtra("CATEGORY") ?: "KRIYA"
+                )
+            }
+        }
+    }
+
+    // Mengambil informasi pelaku usaha berdasarkan ID
+    private suspend fun ambilInformasiPelakuUsaha(
+        pelakuUsahaId: Long
+    ) {
+        try {
+            val daftarPelaku = RetrofitClient.pelakuUsahaService
+                .getPelakuUsaha(RetrofitClient.API_KEY)
+
+            val pelaku = daftarPelaku.find {
+                it.id == pelakuUsahaId
+            }
+
+            if (pelaku != null) {
+                binding.tvNamaUsaha.text = pelaku.namaUsaha
+
+                binding.tvNamaPemilik.text =
+                    "Nama Pemilik: ${pelaku.namaPemilik ?: "Belum tersedia"}"
+
+                binding.tvAlamatUsaha.text =
+                    "Alamat: ${pelaku.alamat ?: "Belum tersedia"}"
+
+                binding.tvKontakUsaha.text =
+                    "Kontak: ${pelaku.noWhatsapp ?: "Belum tersedia"}"
+
+                nomorWhatsappPelakuUsaha = pelaku.noWhatsapp
+
+            } else {
+                tampilkanPelakuUsahaContoh(
+                    intent.getStringExtra("CATEGORY") ?: "KRIYA"
+                )
+            }
+
+        } catch (e: Exception) {
+            tampilkanPelakuUsahaContoh(
+                intent.getStringExtra("CATEGORY") ?: "KRIYA"
+            )
+        }
+    }
+
+    // Tampilan jika informasi pelaku usaha tidak ditemukan
+    private fun tampilkanPelakuUsahaTidakTersedia() {
+        binding.tvNamaUsaha.text = "Nama usaha belum tersedia"
+        binding.tvNamaPemilik.text = "Nama Pemilik: Belum tersedia"
+        binding.tvAlamatUsaha.text = "Alamat: Belum tersedia"
+        binding.tvKontakUsaha.text = "Kontak: Belum tersedia"
+
+        nomorWhatsappPelakuUsaha = null
+    }
+
+    // Detail produk berdasarkan kategori
     private fun tampilkanDetailKategori(category: String) {
         when (category) {
             "KULINER" -> {
                 binding.ivHeader.setImageResource(R.drawable.kuliner)
                 binding.tvDetailTitle.text = "Rasa Nusantara"
-                binding.tvDetailLocation.text = "📍 Pekanbaru"
                 binding.tvDetailPrice.text = "Rp35.000"
                 binding.tvDetailRating.text = "★ 4,9 · 82 ulasan"
                 binding.tvDetailTagline.text =
@@ -85,7 +209,6 @@ class DetailActivity : AppCompatActivity() {
             "KRIYA" -> {
                 binding.ivHeader.setImageResource(R.drawable.kriya)
                 binding.tvDetailTitle.text = "Tas Rotan Lestari"
-                binding.tvDetailLocation.text = "📍 Cirebon"
                 binding.tvDetailPrice.text = "Rp185.000"
                 binding.tvDetailRating.text = "★ 4,8 · 64 ulasan"
                 binding.tvDetailTagline.text =
@@ -106,7 +229,6 @@ class DetailActivity : AppCompatActivity() {
             "FASHION" -> {
                 binding.ivHeader.setImageResource(R.drawable.fashion)
                 binding.tvDetailTitle.text = "Pesona Wastra"
-                binding.tvDetailLocation.text = "📍 Pekanbaru"
                 binding.tvDetailPrice.text = "Rp250.000"
                 binding.tvDetailRating.text = "★ 4,8 · 51 ulasan"
                 binding.tvDetailTagline.text =
@@ -130,12 +252,12 @@ class DetailActivity : AppCompatActivity() {
         }
     }
 
+    // Detail produk contoh
     private fun tampilkanDetailProduk(namaProduk: String) {
         when (namaProduk) {
             "Rendang" -> {
                 binding.ivHeader.setImageResource(R.drawable.rendang)
                 binding.tvDetailTitle.text = "Rendang"
-                binding.tvDetailLocation.text = "📍 Sumatera Barat"
                 binding.tvDetailPrice.text = "Rp35.000"
                 binding.tvDetailRating.text = "★ 4,9 · 82 ulasan"
                 binding.tvDetailTagline.text =
@@ -154,7 +276,6 @@ class DetailActivity : AppCompatActivity() {
             "Pempek" -> {
                 binding.ivHeader.setImageResource(R.drawable.pempek)
                 binding.tvDetailTitle.text = "Pempek"
-                binding.tvDetailLocation.text = "📍 Palembang"
                 binding.tvDetailPrice.text = "Rp20.000"
                 binding.tvDetailRating.text = "★ 4,8 · 75 ulasan"
                 binding.tvDetailTagline.text =
@@ -173,7 +294,6 @@ class DetailActivity : AppCompatActivity() {
             "Gulai Ikan Patin" -> {
                 binding.ivHeader.setImageResource(R.drawable.gulaipatin)
                 binding.tvDetailTitle.text = "Gulai Ikan Patin"
-                binding.tvDetailLocation.text = "📍 Riau"
                 binding.tvDetailPrice.text = "Rp30.000"
                 binding.tvDetailRating.text = "★ 4,8 · 68 ulasan"
                 binding.tvDetailTagline.text =
@@ -192,7 +312,6 @@ class DetailActivity : AppCompatActivity() {
             "Anyaman Rotan" -> {
                 binding.ivHeader.setImageResource(R.drawable.anyaman)
                 binding.tvDetailTitle.text = "Anyaman Rotan"
-                binding.tvDetailLocation.text = "📍 Indonesia"
                 binding.tvDetailPrice.text = "Rp150.000"
                 binding.tvDetailRating.text = "★ 4,8 · 64 ulasan"
                 binding.tvDetailTagline.text =
@@ -211,7 +330,6 @@ class DetailActivity : AppCompatActivity() {
             "Aksesori Lokal" -> {
                 binding.ivHeader.setImageResource(R.drawable.aksesoris)
                 binding.tvDetailTitle.text = "Aksesori Lokal"
-                binding.tvDetailLocation.text = "📍 Indonesia"
                 binding.tvDetailPrice.text = "Rp50.000"
                 binding.tvDetailRating.text = "★ 4,7 · 45 ulasan"
                 binding.tvDetailTagline.text =
@@ -230,7 +348,6 @@ class DetailActivity : AppCompatActivity() {
             "Ukiran Kayu" -> {
                 binding.ivHeader.setImageResource(R.drawable.ukirankayu)
                 binding.tvDetailTitle.text = "Ukiran Kayu"
-                binding.tvDetailLocation.text = "📍 Indonesia"
                 binding.tvDetailPrice.text = "Rp175.000"
                 binding.tvDetailRating.text = "★ 4,8 · 52 ulasan"
                 binding.tvDetailTagline.text =
@@ -249,7 +366,6 @@ class DetailActivity : AppCompatActivity() {
             "Batik Fashion" -> {
                 binding.ivHeader.setImageResource(R.drawable.bajubatik)
                 binding.tvDetailTitle.text = "Batik Fashion"
-                binding.tvDetailLocation.text = "📍 Indonesia"
                 binding.tvDetailPrice.text = "Rp250.000"
                 binding.tvDetailRating.text = "★ 4,8 · 51 ulasan"
                 binding.tvDetailTagline.text =
@@ -268,7 +384,6 @@ class DetailActivity : AppCompatActivity() {
             "Tenun Melayu" -> {
                 binding.ivHeader.setImageResource(R.drawable.tenun)
                 binding.tvDetailTitle.text = "Tenun Melayu"
-                binding.tvDetailLocation.text = "📍 Riau"
                 binding.tvDetailPrice.text = "Rp250.000"
                 binding.tvDetailRating.text = "★ 4,8 · 49 ulasan"
                 binding.tvDetailTagline.text =
@@ -287,7 +402,6 @@ class DetailActivity : AppCompatActivity() {
             "Batik" -> {
                 binding.ivHeader.setImageResource(R.drawable.batik)
                 binding.tvDetailTitle.text = "Batik"
-                binding.tvDetailLocation.text = "📍 Indonesia"
                 binding.tvDetailPrice.text = "Rp180.000"
                 binding.tvDetailRating.text = "★ 4,7 · 43 ulasan"
                 binding.tvDetailTagline.text =
@@ -304,10 +418,35 @@ class DetailActivity : AppCompatActivity() {
             }
 
             else -> {
-                // Jika nama produk tidak dikenali, gunakan detail kategori lama.
-                val category = intent.getStringExtra("CATEGORY") ?: "KRIYA"
+                val category =
+                    intent.getStringExtra("CATEGORY") ?: "KRIYA"
                 tampilkanDetailKategori(category)
             }
         }
+    }
+
+    // Informasi pelaku usaha untuk produk contoh
+    private fun tampilkanPelakuUsahaContoh(category: String) {
+        when (category.uppercase()) {
+            "KULINER" -> {
+                binding.tvNamaUsaha.text = "Dapur Nusantara"
+                binding.tvNamaPemilik.text = "Nama Pemilik: Budi Santoso"
+            }
+
+            "KRIYA" -> {
+                binding.tvNamaUsaha.text = "Karya Kreatif Riau"
+                binding.tvNamaPemilik.text = "Nama Pemilik: Andi Saputra"
+            }
+
+            "FASHION" -> {
+                binding.tvNamaUsaha.text = "Pesona Wastra Collection"
+                binding.tvNamaPemilik.text = "Nama Pemilik: Siti Rahma"
+            }
+        }
+
+        binding.tvAlamatUsaha.text = "Alamat: Pekanbaru, Riau"
+        binding.tvKontakUsaha.text = "Kontak: 081371870445"
+
+        nomorWhatsappPelakuUsaha = null
     }
 }

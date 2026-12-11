@@ -32,7 +32,7 @@
             android:paddingStart="14dp"
             android:paddingEnd="6dp">
 
-            <!-- Nama produk dan ikon favorit -->
+            <!-- Nama produk dan favorit -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -60,9 +60,9 @@
                     android:src="@drawable/ic_favorite_border"
                     android:scaleType="fitCenter"
                     android:contentDescription="Tambah favorit" />
-
             </LinearLayout>
 
+            <!-- Deskripsi produk -->
             <TextView
                 android:id="@+id/tvDeskripsiProduk"
                 android:layout_width="match_parent"
@@ -74,21 +74,55 @@
                 android:maxLines="2"
                 android:ellipsize="end" />
 
-            <!-- Tombol lihat detail -->
-            <TextView
-                android:id="@+id/btnLihatDetail"
-                android:layout_width="wrap_content"
+            <!-- Detail, Edit, dan Hapus -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:background="@drawable/bg_kategori_produk"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
-                android:text="Lihat Detail"
-                android:textColor="#A84B16"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:clickable="true"
-                android:focusable="true" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:id="@+id/btnLihatDetail"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_kategori_produk"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="Lihat Detail"
+                    android:textColor="#A84B16"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <ImageButton
+                    android:id="@+id/btnEditProduk"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:padding="7dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_edit"
+                    android:contentDescription="Edit produk"
+                    app:tint="#C94E12" />
+
+                <ImageButton
+                    android:id="@+id/btnHapusProduk"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="6dp"
+                    android:padding="7dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_delete"
+                    android:contentDescription="Hapus produk"
+                    app:tint="#B3261E" />
+
+            </LinearLayout>
 
         </LinearLayout>
 

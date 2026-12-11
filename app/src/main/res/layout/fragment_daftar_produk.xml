@@ -17,6 +17,15 @@
         android:paddingTop="8dp"
         android:paddingBottom="16dp">
 
+        <Button
+            android:id="@+id/btnTambahProduk"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="Tambah Produk"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#C94E12" />
+
         <TextView
             android:id="@+id/tvJudulDaftar"
             android:layout_width="match_parent"
@@ -45,10 +54,10 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:divider="#E8D7CA"
         android:dividerHeight="1dp"
         android:paddingTop="4dp"
-        android:paddingBottom="4dp"
-        android:clipToPadding="false" />
+        android:paddingBottom="4dp" />
 
 </LinearLayout>
