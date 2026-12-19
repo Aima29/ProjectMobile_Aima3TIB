@@ -59,7 +59,6 @@ class BaseActivity : AppCompatActivity() {
         setupBottomNavigation()
         setupBadge()
         setupCategoryTabs()
-        setupLogout()
         setupOptionMenu()
         setupSearch()
 
@@ -262,47 +261,36 @@ class BaseActivity : AppCompatActivity() {
         }
     }
 
-    // Tombol Keluar
-    private fun setupLogout() {
+    fun logout() {
+        AlertDialog.Builder(this)
+            .setTitle("Konfirmasi Keluar")
+            .setMessage("Apakah Anda yakin ingin keluar dari aplikasi Ekrafku?")
+            .setPositiveButton("Ya") { _, _ ->
 
-        binding.btnLogout.setOnClickListener {
+                getSharedPreferences("user_pref", MODE_PRIVATE)
+                    .edit()
+                    .clear()
+                    .apply()
 
-            AlertDialog.Builder(this)
-                .setTitle("Konfirmasi Keluar")
-                .setMessage(
-                    "Apakah Anda yakin ingin keluar dari aplikasi Ekrafku?"
-                )
-                .setPositiveButton("Ya") { _, _ ->
+                val intent = Intent(this, LoginActivity::class.java)
 
-                    getSharedPreferences(
-                        "user_pref", MODE_PRIVATE)
-                        .edit()
-                        .clear()
-                        .apply()
+                intent.flags =
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
 
-                    val intent = Intent(
-                        this,
-                        LoginActivity::class.java
-                    )
+                startActivity(intent)
+                finish()
+            }
+            .setNegativeButton("Batal") { dialog, _ ->
+                dialog.dismiss()
 
-                    intent.flags =
-                        Intent.FLAG_ACTIVITY_NEW_TASK or
-                                Intent.FLAG_ACTIVITY_CLEAR_TASK
-
-                    startActivity(intent)
-                    finish()
-                }
-                .setNegativeButton("Batal") { dialog, _ ->
-                    dialog.dismiss()
-
-                    Snackbar.make(
-                        binding.root,
-                        "Batal keluar dari aplikasi",
-                        Snackbar.LENGTH_SHORT
-                    ).show()
-                }
-                .show()
-        }
+                Snackbar.make(
+                    binding.root,
+                    "Batal keluar dari aplikasi",
+                    Snackbar.LENGTH_SHORT
+                ).show()
+            }
+            .show()
     }
 
     private fun setupSearch() {

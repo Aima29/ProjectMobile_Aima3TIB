@@ -3,10 +3,10 @@
 
     <item
         android:id="@+id/menu_informasi_ekraf"
-        android:title="Informasi Ekonomi Kreatif" />
+        android:title="@string/menu_informasi_ekraf" />
 
     <item
         android:id="@+id/menu_tentang_aplikasi"
-        android:title="Tentang Aplikasi" />
+        android:title="@string/menu_tentang_aplikasi" />
 
 </menu>

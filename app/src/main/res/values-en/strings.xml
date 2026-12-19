@@ -1,0 +1,96 @@
+<resources>
+    <string name="app_name">Ekrafku</string>
+    <string name="deskripsi">Login Page</string>
+
+    <!-- Culinary Text -->
+    <string name="title_kuliner">🍜 Creative Culinary</string>
+    <string name="cat_kuliner">Creative Economy Subsector #1</string>
+    <string name="desc_kuliner">Creative culinary in Ekrafku focuses on traditional recipe innovation, modern presentation, and digital marketing for local food and beverage products to have higher market value.</string>
+
+    <!-- Craft Text -->
+    <string name="title_kriya">🎨 Craft &amp; Handcraft</string>
+    <string name="cat_kriya">Creative Economy Subsector #2</string>
+    <string name="desc_kriya">The craft sector covers the creation of products made from wood, stone, metal, leather, batik fabric, or woven materials crafted with high precision.</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- Profile & Settings -->
+    <string name="profil_saya">My Profile</string>
+    <string name="pengguna_ekrafku">Ekrafku User</string>
+    <string name="pecinta_karya">Local creative work lover</string>
+    <string name="informasi_akun">Account Information</string>
+    <string name="nama_lengkap">Full Name</string>
+    <string name="email">Email</string>
+    <string name="belum_tersedia">Not available</string>
+    <string name="pengaturan">Settings</string>
+    <string name="pengaturan_desc">Set light or dark theme</string>
+    <string name="bahasa_aplikasi">App Language</string>
+    <string name="bahasa_desc">Indonesian / English</string>
+    <string name="informasi_aplikasi">App Information</string>
+    <string name="versi_aplikasi">App Version</string>
+    <string name="versi_val">Ekrafku v1.0</string>
+    <string name="footer_app">Ekrafku - Creative Economy Product Catalog</string>
+    <string name="bantuan_faq">Help &amp; FAQ</string>
+    <string name="keluar">Logout</string>
+    <string name="preferensi_aplikasi">App Preferences</string>
+    <string name="mode_tampilan">Display Mode</string>
+    <string name="pilih_mode">Select Display Mode</string>
+    <string name="terang">Light</string>
+    <string name="gelap">Dark</string>
+    <string name="pilih_bahasa">Select Language</string>
+    <string name="batal">Cancel</string>
+    <string name="bahasa_dipilih">Selected language:</string>
+    <string name="konfirmasi_keluar">Confirm Logout</string>
+    <string name="pesan_keluar">Are you sure you want to log out of Ekrafku?</string>
+    <string name="ya">Yes</string>
+    <string name="batal_keluar">Cancelled logout from app</string>
+
+    <!-- Home & Favorites -->
+    <string name="karya_favorit">Favorite Works</string>
+    <string name="kumpulan_karya">Collection of works you like</string>
+    <string name="favorit_kosong">No favorite works yet.\nLet\'s explore local works!</string>
+    <string name="jelajahi_karya">Explore local works</string>
+    <string name="unggulan">Featured</string>
+    <string name="kuliner">Culinary</string>
+    <string name="kriya">Craft</string>
+    <string name="fashion">Fashion</string>
+    <string name="selamat_datang">Welcome,\nEkraf Friend!</string>
+    <string name="cerita_lokal">Local stories, infinite inspiration.</string>
+    <string name="cari_hint">Search tastes, works, or creators…</string>
+    <string name="kategori_ekraf">Creative Economy Categories</string>
+    <string name="jelajahi_berbagai_karya">Explore various local creative works</string>
+
+    <!-- Menu & Nav -->
+    <string name="nav_home">Home</string>
+    <string name="nav_favorit">Favorites</string>
+    <string name="nav_profil">Profile</string>
+    <string name="menu_informasi_ekraf">Creative Economy Information</string>
+    <string name="menu_tentang_aplikasi">About App</string>
+
+    <!-- Login & Auth -->
+    <string name="login_berhasil">Login successful</string>
+    <string name="login_gagal">Login Failed</string>
+    <string name="silahkan_coba_lagi">Please try again</string>
+
+    <!-- Detail & Actions -->
+    <string name="ditambahkan_favorit">Added to favorites</string>
+    <string name="dihapus_favorit">Removed from favorites</string>
+    <string name="menghubungi_wa">Contacting business owner via WhatsApp...</string>
+
+    <!-- FAQ -->
+    <string name="faq_title">Help &amp; FAQ</string>
+    <string name="mengerti">Got it</string>
+
+    <!-- Produk Form -->
+    <string name="edit_produk">Edit Product</string>
+    <string name="tambah_produk">Add Product</string>
+    <string name="simpan_perubahan">Save Changes</string>
+    <string name="simpan_produk">Save Product</string>
+    <string name="lengkapi_data">Please complete product data first</string>
+    <string name="harga_tidak_valid">Invalid price or business owner ID</string>
+    <string name="produk_ditambahkan">Product successfully added</string>
+    <string name="produk_diperbarui">Product successfully updated</string>
+    <string name="hapus_produk">Delete Product</string>
+    <string name="yakin_hapus">Are you sure you want to delete %s?</string>
+    <string name="hapus">Delete</string>
+    <string name="produk_dihapus">Product successfully deleted</string>
+</resources>

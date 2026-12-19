@@ -3,7 +3,10 @@ package com.example.projectmobile_aima3tib
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.projectmobile_aima3tib.data.api.RetrofitClient
 import com.example.projectmobile_aima3tib.databinding.ActivityProdukFormBinding
@@ -17,9 +20,25 @@ class ProdukFormActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         binding = ActivityProdukFormBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.mainLayout) { view, insets ->
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
+
+            view.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                0
+            )
+
+            insets
+        }
 
         binding.toolbar.setNavigationOnClickListener {
             finish()
@@ -173,7 +192,7 @@ class ProdukFormActivity : AppCompatActivity() {
 
                     Toast.makeText(
                         this@ProdukFormActivity,
-                        pesan,
+                    pesan,
                         Toast.LENGTH_SHORT
                     ).show()
 
